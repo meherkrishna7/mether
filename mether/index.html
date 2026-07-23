@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mether | Premium Spatial Weather</title>
+    
+    <meta name="theme-color" content="#020617">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    
+    <canvas id="weather-canvas" class="weather-canvas" aria-hidden="true"></canvas>
+    <div id="ambient-lighting" class="ambient-lighting"></div>
+    <div id="toast-container" class="toast-container" aria-live="assertive"></div>
+
+    <div id="app-container" class="app-container">
+        
+        <aside class="sidebar glass" id="sidebar">
+            <div class="logo magnetic"><i class="fa-solid fa-cloud-sun-rain text-accent pulse-anim"></i><span>Mether</span></div>
+
+            <div class="search-wrapper">
+                <form id="search-form" class="search-box glass-inner">
+                    <i class="fa-solid fa-magnifying-glass search-icon text-muted"></i>
+                    <input type="text" id="city-input" placeholder="Search city..." autocomplete="off">
+                    <button type="button" id="voice-search-btn" class="voice-btn magnetic"><i class="fa-solid fa-microphone"></i></button>
+                </form>
+                <div id="search-dropdown" class="search-dropdown glass hidden"></div>
+            </div>
+            
+            <button id="location-btn" class="nav-btn btn-primary magnetic"><i class="fa-solid fa-location-crosshairs"></i> Current Location</button>
+
+            <div class="favorites-section">
+                <h3 class="section-title">Favorites & Recents</h3>
+                <ul id="favorites-list" class="favorites-list"></ul>
+            </div>
+
+            <div class="sidebar-bottom-controls">
+                <button id="sound-toggle" class="nav-btn glass-inner magnetic"><i class="fa-solid fa-volume-xmark"></i> <span>Audio</span></button>
+                <button id="unit-toggle" class="nav-btn glass-inner magnetic"><i class="fa-solid fa-temperature-empty"></i> <span id="unit-label">°C</span></button>
+                <button id="theme-toggle" class="nav-btn glass-inner magnetic"><i class="fa-solid fa-moon"></i></button>
+            </div>
+        </aside>
+
+        <main class="dashboard" id="dashboard">
+            
+            <div id="skeleton-loader" class="skeleton-wrapper">
+                <div class="skeleton-hero glass skeleton"></div>
+                <div class="skeleton-hourly glass skeleton"></div>
+                <div class="bottom-grid">
+                    <div class="skeleton-grid">
+                        <div class="skeleton-card glass skeleton"></div><div class="skeleton-card glass skeleton"></div>
+                        <div class="skeleton-card glass skeleton"></div><div class="skeleton-card glass skeleton"></div>
+                    </div>
+                    <div class="skeleton-daily glass skeleton"></div>
+                </div>
+            </div>
+
+            <div id="weather-content" class="weather-content hidden">
+                
+                <header class="current-weather glass card-anim parallax-layer" data-speed="1.5">
+                    <div class="hero-left">
+                        <div class="hero-header">
+                            <div><h1 id="city-name" class="city-title text-high">--</h1><p id="date-time" class="date-text text-muted">--</p></div>
+                            <button id="favorite-btn" class="fav-btn glass-inner magnetic"><i class="fa-regular fa-heart"></i></button>
+                        </div>
+                        <div class="hero-main">
+                            <i id="weather-icon" class="fa-solid fa-cloud main-icon float-anim"></i>
+                            <div class="hero-temp-box">
+                                <h2 class="temp-display text-high"><span id="temperature">0</span><span class="unit-symbol">°</span></h2>
+                                <p id="description" class="weather-desc text-muted">--</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="hero-right glass-inner">
+                        <div class="hero-stat hover-lift"><i class="fa-solid fa-temperature-half text-accent"></i><div><p class="stat-label">Feels Like</p><p class="stat-val text-high"><span id="feels-like">0</span>°</p></div></div>
+                        <div class="hero-stat hover-lift"><i class="fa-solid fa-droplet text-accent"></i><div><p class="stat-label">Humidity</p><p class="stat-val text-high"><span id="humidity-hero">0</span>%</p></div></div>
+                        <div class="hero-stat hover-lift"><i class="fa-solid fa-wind text-accent"></i><div><p class="stat-label">Wind Speed</p><p id="wind-hero" class="stat-val text-high">--</p></div></div>
+                        <div class="hero-stat hover-lift"><i class="fa-solid fa-arrow-up text-accent"></i><div><p class="stat-label">Sunrise</p><p id="sunrise" class="stat-val text-high">--:--</p></div></div>
+                        <div class="hero-stat hover-lift"><i class="fa-solid fa-arrow-down text-accent"></i><div><p class="stat-label">Sunset</p><p id="sunset" class="stat-val text-high">--:--</p></div></div>
+                        <div class="hero-stat hover-lift"><i class="fa-solid fa-clock text-accent"></i><div><p class="stat-label">Live Time</p><p id="live-clock" class="stat-val text-high">--:--:--</p></div></div>
+                    </div>
+                </header>
+
+                <section class="smart-insights card-anim">
+                    <div class="insight-card glass hover-lift"><i class="fa-solid fa-person-running text-accent"></i><div class="text"><p class="title">Running Score</p><p id="rec-running" class="val text-high">--</p></div></div>
+                    <div class="insight-card glass hover-lift"><i class="fa-solid fa-car text-accent"></i><div class="text"><p class="title">Driving Cond.</p><p id="rec-driving" class="val text-high">--</p></div></div>
+                    <div class="insight-card glass hover-lift"><i class="fa-solid fa-umbrella text-accent"></i><div class="text"><p class="title">Umbrella</p><p id="rec-umbrella" class="val text-high">--</p></div></div>
+                </section>
+
+                <section class="hourly-forecast glass card-anim parallax-layer" data-speed="1">
+                    <div class="section-header"><h3 class="text-high">Today's Forecast</h3></div>
+                    <div id="hourly-container" class="hourly-scroll"></div>
+                </section>
+
+                <div class="bottom-grid">
+                    <section class="highlights-grid card-anim parallax-layer" data-speed="0.5">
+                        <div class="highlight-card glass hover-lift"><p class="title">UV Index</p><div class="highlight-val"><span id="uv-index" class="large-num text-high">0</span><span id="uv-badge" class="badge">--</span></div></div>
+                        <div class="highlight-card glass hover-lift"><p class="title">Air Quality</p><div class="highlight-val"><span id="aqi" class="large-num text-high">0</span><span id="aqi-badge" class="badge">--</span></div></div>
+                        <div class="highlight-card glass hover-lift"><p class="title">Visibility</p><div class="highlight-val"><span id="visibility" class="large-num text-high">0</span><span class="badge tag-mod">km</span></div></div>
+                        <div class="highlight-card glass hover-lift"><p class="title">Pressure</p><div class="highlight-val"><span id="pressure" class="large-num text-high">0</span><span class="badge tag-mod">hPa</span></div></div>
+                        <div class="highlight-card glass hover-lift"><p class="title">Dew Point</p><div class="highlight-val"><span id="dew-point" class="large-num text-high">0</span><span class="badge tag-mod">°</span></div></div>
+                        <div class="highlight-card glass hover-lift"><p class="title">Cloud Cover</p><div class="highlight-val"><span id="cloud-cover" class="large-num text-high">0</span><span class="badge tag-mod">%</span></div></div>
+                        <div class="highlight-card glass hover-lift"><p class="title">Wind Gusts</p><div class="highlight-val"><span id="wind-gusts" class="large-num text-high">0</span><span class="badge tag-mod"></span></div></div>
+                        <div class="highlight-card glass hover-lift"><p class="title">Moon Phase</p><div class="highlight-val"><i id="moon-icon" class="fa-solid fa-moon text-accent" style="font-size: 2.5rem;"></i><span id="moon-phase" class="badge tag-mod" style="margin-left: 10px;">--</span></div></div>
+                    </section>
+                    
+                    <aside class="daily-forecast glass card-anim parallax-layer" data-speed="0.8">
+                        <h3 class="text-high">7-Day Forecast</h3>
+                        <ul id="daily-container" class="daily-list"></ul>
+                    </aside>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
